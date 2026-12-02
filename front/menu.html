@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menu</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <div class="caixa">
+    <h2>menu</h2>
+    <button onclick="location.href = 'partida.html'">criar partida</button>
+    <input id="codigo" placeholder="código da partida">
+    <button onclick="entrar()">entrar na partida</button>
+  </div>
+
+  <script>
+    if (!localStorage.getItem("usuario")) location.href = "loginn.html"
+
+    function entrar() {
+      const codigo = document.getElementById("codigo").value.trim()
+      if (!codigo) return alert("digita o codigo da partida")
+      location.href = "partida.html?codigo=" + encodeURIComponent(codigo)
+    }
+  </script>
+</body>
+</html>

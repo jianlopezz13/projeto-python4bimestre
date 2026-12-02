@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Quiz</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <div class="caixa">
+    <h3 id="pergunta"></h3>
+    <div id="opcoes"></div>
+  </div>
+
+  <script>
+    let perguntas = [], i = 0, pontos = 0
+
+    fetch("perguntas.json").then(r => r.json()).then(dados => {
+      perguntas = dados
+      mostrar()
+    })
+
+    function mostrar() {
+      opcoes.textContent = ""
+
+      if (i == perguntas.length) {
+        pergunta.textContent = "Você acertou " + pontos + " de " + perguntas.length
+        return
+      }
+
+      const p = perguntas[i]
+      pergunta.textContent = p.pergunta
+
+      for (const texto of p.opcoes) {
+        const botao = document.createElement("button")
+        botao.textContent = texto
+        botao.onclick = () => responder(p, texto)
+        opcoes.appendChild(botao)
+      }
+    }
+
+    function responder(p, texto) {
+      if (p.resposta_correta.startsWith(texto)) {
+        pontos++
+        alert("Acertou!")
+      } else {
+        alert("Errou! " + p.resposta_correta)
+      }
+      i++
+      mostrar()
+    }
+  </script>
+</body>
+</html>

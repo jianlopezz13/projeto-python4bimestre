@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Partida</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <div class="caixa">
+    <h2>partida</h2>
+
+    <div id="lobby">
+      <p>código da sala</p>
+      <div class="codigo" id="codigo">------</div>
+      <ul id="jogadores"></ul>
+      <button id="btnIniciar" onclick="socket.emit('iniciar-partida')">iniciar partida</button>
+      <p id="aguardando">aguardando o anfitrião iniciar...</p>
+    </div>
+
+    <div id="jogo" hidden>
+      <p id="numero"></p>
+      <p id="pontos"></p>
+      <p id="tempo"></p>
+      <h3 id="pergunta"></h3>
+      <div id="opcoes"></div>
+      <button id="btnConfirmar" onclick="responder()">confirmar</button>
+      <p id="status"></p>
+    </div>
+
+    <div id="resultado" hidden>
+      <h3 id="mensagem"></h3>
+      <div id="opcoesResultado"></div>
+      <ol id="ranking"></ol>
+      <button id="btnNovamente" onclick="socket.emit('jogar-novamente')">jogar novamente</button>
+    </div>
+
+    <button onclick="location.href = 'menu.html'">sair da partida</button>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const usuario = JSON.parse(localStorage.getItem("usuario"))
+    if (!usuario) location.href = "loginn.html"
+
+    const $ = (id) => document.getElementById(id)
+    const socket = io()
+    const codigo = new URLSearchParams(location.search).get("codigo")
+
+    let sala, alternativas, escolha, respondeu, pontos = 0, timer
+
+   
+    const preencher = (id, tag, itens) =>
+      $(id).replaceChildren(...itens.map((props) => Object.assign(document.createElement(tag), props)))
+
+    const mostrar = (tela) => ["lobby", "jogo", "resultado"].forEach((id) => ($(id).hidden = id !== tela))
+
+    const mostrarRanking = (ranking) =>
+      preencher("ranking", "li", ranking.map((j) => ({ textContent: `${j.nome} - ${j.pontos} pts` })))
+
+    // criar uma sala nova ou entrar numa existente
+    const aoEntrar = (r) => {
+      if (!r.erro) return
+      alert(r.erro)
+      location.href = "menu.html"
+    }
+    if (codigo) socket.emit("entrar-sala", { idusuario: usuario.id, codigo }, aoEntrar)
+    else socket.emit("criar-sala", usuario.id, aoEntrar)
+
+    // ---------- sala de espera ----------
+    socket.on("sala-atualizada", (s) => {
+      sala = s
+      if (s.status !== "waiting") return
+
+      const anfitriao = s.anfitriao === socket.id
+      pontos = 0
+      $("codigo").textContent = s.codigo
+      preencher("jogadores", "li", s.jogadores.map((j) => ({ textContent: j.nome + (j.id === s.anfitriao ? " (anfitrião)" : "") })))
+      $("btnIniciar").hidden = !anfitriao
+      $("aguardando").hidden = anfitriao
+      mostrar("lobby")
+    })
+
+    // ---------- pergunta ----------
+    socket.on("nova-pergunta", (p) => {
+      alternativas = p.alternativas
+      escolha = 0
+      respondeu = false
+
+      $("numero").textContent = `Pergunta ${p.numero} de ${p.total}`
+      $("pontos").textContent = "Pontos: " + pontos
+      $("pergunta").textContent = p.enunciado
+      $("status").textContent = ""
+      $("btnConfirmar").hidden = false
+      preencher("opcoes", "button", p.alternativas.map((texto, i) => ({
+        className: "opcao",
+        textContent: texto,
+        onclick: (e) => selecionar(e.target, i + 1),
+      })))
+
+      const fim = Date.now() + p.tempo
+      clearInterval(timer)
+      timer = setInterval(() => {
+        $("tempo").textContent = `Tempo: ${Math.max(0, Math.ceil((fim - Date.now()) / 1000))}s`
+      }, 200)
+
+      mostrar("jogo")
+    })
+
+    function selecionar(botao, numero) {
+      if (respondeu) return
+      escolha = numero
+      document.querySelectorAll("#opcoes button").forEach((b) => b.classList.toggle("selecionada", b === botao))
+    }
+
+    function responder() {
+      if (!escolha) return alert("Escolha uma resposta!")
+      respondeu = true
+      socket.emit("responder", escolha)
+      $("btnConfirmar").hidden = true
+      $("status").textContent = "resposta enviada! aguardando os outros..."
+    }
+
+    socket.on("progresso-respostas", (p) => {
+      if (respondeu) $("status").textContent = `resposta enviada! ${p.respondidos}/${p.total} já responderam`
+    })
+
+    // ---------- resultado de cada pergunta ----------
+    socket.on("resultado-pergunta", (r) => {
+      clearInterval(timer)
+      const eu = r.ranking.find((j) => j.id === socket.id)
+      pontos = eu.pontos
+
+      $("mensagem").textContent = eu.acertou ? `Acertou! +${eu.ganhou} pontos` : eu.respondeu ? "Errou!" : "Tempo esgotado!"
+      preencher("opcoesResultado", "button", alternativas.map((texto, i) => ({
+        className: "opcao" + (i + 1 === r.correta ? " correta" : ""),
+        disabled: true,
+        textContent: `${texto} (${r.contagem[i]})`,
+      })))
+      mostrarRanking(r.ranking)
+      $("btnNovamente").hidden = true
+      mostrar("resultado")
+    })
+
+    // ---------- fim ----------
+    socket.on("fim-partida", (r) => {
+      $("mensagem").textContent = "fim de partida! vencedor: " + r.ranking[0].nome
+      $("opcoesResultado").replaceChildren()
+      mostrarRanking(r.ranking)
+      $("btnNovamente").hidden = sala.anfitriao !== socket.id
+      mostrar("resultado")
+    })
+  </script>
+</body>
+</html>

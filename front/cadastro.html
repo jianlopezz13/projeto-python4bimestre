@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <form class="caixa" onsubmit="enviar(event, 'cadastro', 'Não foi possível cadastrar (esse email já existe?)')">
+    <h2>cadastro</h2>
+    <input name="nome" placeholder="seu nome" required>
+    <input name="email" type="email" placeholder="nome@email.com" required>
+    <input name="senha" type="password" placeholder="senha" required>
+    <button>cadastrar</button>
+    <p>Já tem conta? <a href="loginn.html">entrar</a></p>
+  </form>
+  <script src="auth.js"></script>
+</body>
+</html>

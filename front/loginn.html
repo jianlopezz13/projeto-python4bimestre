@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <form class="caixa" onsubmit="enviar(event, 'login', 'Email ou senha incorretos!')">
+    <h2>entrar</h2>
+    <input name="email" type="email" placeholder="email" required>
+    <input name="senha" type="password" placeholder="senha" required>
+    <button>entrar</button>
+    <p>Não tem conta? <a href="cadastro.html">cadastre-se</a></p>
+  </form>
+  <script src="auth.js"></script>
+</body>
+</html>

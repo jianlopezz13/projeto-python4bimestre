@@ -1,0 +1,20 @@
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+[hidden] { display: none !important; }
+
+body { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; background: #f0f2f5; }
+.caixa { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 12px #0002; width: 100%; max-width: 400px; text-align: center; }
+
+h2, h3 { margin-bottom: 1rem; color: #333; }
+p { margin-bottom: 1rem; color: #555; }
+ul, ol { margin-bottom: 1rem; padding-left: 1.5rem; text-align: left; color: #333; }
+a { color: #0066ff; text-decoration: none; }
+
+input, button { display: block; width: 100%; padding: 0.8rem; margin-bottom: 0.8rem; border-radius: 4px; font-size: 1rem; }
+input { border: 1px solid #ccc; }
+button { background: #110f0f; color: white; border: none; cursor: pointer; }
+button:hover:not(:disabled) { opacity: 0.85; }
+
+.codigo { margin-bottom: 1rem; font-size: 2rem; font-weight: bold; letter-spacing: 6px; }
+.opcao { background: white; color: black; border: 1px solid #ccc; }
+.selecionada { background: #ddd; border: 2px solid #110f0f; }
+.correta { background: #d4edda; border: 2px solid #28a745; }
